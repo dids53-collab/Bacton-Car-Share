@@ -550,7 +550,7 @@
 
     <div class="total-bar">
       <span>Your Rating</span>
-      <span id="liveTotal">42 / 60 PTS</span>
+      <span id="liveTotal">49 / 70 PTS</span>
     </div>
 
     <input type="text" id="noteInput" placeholder="Commute note (e.g. Clear run past Stalham, elite tunes)" maxlength="80">
@@ -604,7 +604,8 @@
     { key: "distance",   label: "Distance Control", icon: "📏" },
     { key: "music",      label: "Music Choice",     icon: "🎵" },
     { key: "parking",    label: "Parking",          icon: "🅿️" },
-    { key: "overtaking", label: "Overtaking",       icon: "🏎️" }
+    { key: "overtaking", label: "Overtaking",       icon: "🏎️" },
+    { key: "attitude",   label: "Driver Attitude",  icon: "😎" }
   ];
 
   const firebaseConfig = {
@@ -811,6 +812,7 @@
   // Sliders setup
   const metricsContainer = document.getElementById('metricsContainer');
   const liveTotalEl = document.getElementById('liveTotal');
+  const maxPossible = METRICS.length * 10; // 70
   const metricValues = {};
 
   METRICS.forEach(m => {
@@ -838,7 +840,7 @@
 
   function updateLiveTotal() {
     const sum = Object.values(metricValues).reduce((a, b) => a + b, 0);
-    liveTotalEl.textContent = `${sum} / ${METRICS.length * 10} PTS`;
+    liveTotalEl.textContent = `${sum} / ${maxPossible} PTS`;
     return sum;
   }
   updateLiveTotal();
@@ -872,13 +874,14 @@
         trip: selectedTrip,
         metrics: { ...metricValues },
         total,
+        maxScore: maxPossible,
         note,
         date: displayDate,
         dateKey: TODAY_KEY,
         timestamp: Date.now()
       });
       noteInput.value = "";
-      statusMsg.textContent = `🏁 ${currentVoter} logged ${selectedTrip}: ${total}/60 for ${selectedDriver}!`;
+      statusMsg.textContent = `🏁 ${currentVoter} logged ${selectedTrip}: ${total}/${maxPossible} for ${selectedDriver}!`;
       setTimeout(() => { statusMsg.textContent = ""; }, 3500);
     } catch (err) {
       statusMsg.style.color = "var(--danger)";
@@ -915,7 +918,6 @@
     });
 
     const ranked = Object.values(stats).sort((a, b) => (b.avg - a.avg) || (b.total - a.total));
-    const maxPossible = METRICS.length * 10;
 
     const lbDiv = document.getElementById('leaderboard');
     lbDiv.innerHTML = ranked.map((d, idx) => {
@@ -943,7 +945,7 @@
           </div>
           <div class="rank-right">
             <div class="total-pts">${avgDisplay}</div>
-            <div class="pts-label">AVG / 60</div>
+            <div class="pts-label">AVG / ${maxPossible}</div>
           </div>
         </div>
       `;
@@ -956,6 +958,7 @@
     } else {
       feedDiv.innerHTML = recent.map(item => {
         const pts = item.total ?? item.score ?? 0;
+        const itemMax = item.maxScore ?? (item.metrics && item.metrics.attitude !== undefined ? 70 : 60);
         const byTag = item.ratedBy ? ` • by <strong>${item.ratedBy}</strong>` : '';
         const tripTag = item.trip ? `<span class="trip-tag">${item.trip}</span>` : '';
         const m = item.metrics || {};
@@ -967,13 +970,14 @@
             <span class="pill">🎵 ${m.music ?? '-'}</span>
             <span class="pill">🅿️ ${m.parking ?? '-'}</span>
             <span class="pill">🏎️ ${m.overtaking ?? '-'}</span>
+            ${m.attitude !== undefined ? `<span class="pill">😎 ${m.attitude}</span>` : ''}
           </div>
         ` : '';
         return `
           <div class="feed-item">
             <div class="feed-top">
               <div><strong>${item.driver}</strong>${tripTag}<span class="driver-sub">${byTag} • ${item.date}</span></div>
-              <div style="font-family:'Chakra Petch',sans-serif; font-weight:700; color:#6ee7b7;">${pts} / 60</div>
+              <div style="font-family:'Chakra Petch',sans-serif; font-weight:700; color:#6ee7b7;">${pts} / ${itemMax}</div>
             </div>
             ${pills}
             ${item.note ? `<div class="feed-note">"${item.note.replace(/</g, "&lt;")}"</div>` : ''}
