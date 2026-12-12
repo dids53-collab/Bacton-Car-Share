@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Bacton Car Share Crew</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #060913;
+      --glass: rgba(15, 23, 42, 0.72);
+      --glass-inner: rgba(8, 13, 26, 0.78);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --gold: #fbbf24;
+      --silver: #e2e8f0;
+      --bronze: #d97706;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 14px 40px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background-color: var(--bg-base);
+      /* Layered night-drive ambient glow + subtle carbon/tarmac micro-grid */
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container { width: 100%; max-width: 520px; }
+
+    /* Header Banner */
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 16px 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.85));
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--amber));
+    }
+    .route-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Chakra Petch', sans-serif;
+      font-style: italic;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff 10%, #bae6fd 55%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: 4px 0 0;
+    }
+
+    /* Frosted Glass Cards */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+    }
+    .section-badge {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Leaderboard Styling */
+    .rank-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: var(--glass-inner);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+    .rank-card:last-child { margin-bottom: 0; }
+    .rank-card.pos-1 {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14) 0%, rgba(8, 13, 26, 0.85) 65%);
+      box-shadow: 0 4px 20px rgba(251, 191, 36, 0.12);
+    }
+    .rank-card.pos-2 {
+      border-color: rgba(226, 232, 240, 0.35);
+      background: linear-gradient(90deg, rgba(226, 232, 240, 0.08) 0%, rgba(8, 13, 26, 0.85) 65%);
+    }
+    .rank-card.pos-3 {
+      border-color: rgba(217, 119, 6, 0.4);
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.1) 0%, rgba(8, 13, 26, 0.85) 65%);
+    }
+
+    .rank-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+    .pos-badge {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .pos-1 .pos-badge { background: var(--gold); color: #0f172a; box-shadow: 0 0 12px rgba(251,191,36,0.5); }
+    .pos-2 .pos-badge { background: var(--silver); color: #0f172a; }
+    .pos-3 .pos-badge { background: var(--bronze); color: #fff; }
+
+    .car-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .driver-info { min-width: 0; flex: 1; }
+    .driver-name {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .driver-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.4s ease;
+    }
+    .pos-1 .progress-fill { background: linear-gradient(90deg, var(--amber), var(--gold)); }
+
+    .rank-right { text-align: right; margin-left: 10px; flex-shrink: 0; }
+    .total-pts {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+    .pos-1 .total-pts { color: var(--gold); }
+    .pts-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Driver Selector Grid */
+    .driver-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .driver-btn {
+      background: var(--glass-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 9px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+    .driver-btn.active {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 185, 129, 0.1));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+    .driver-btn-info { overflow: hidden; }
+    .driver-btn-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .driver-btn-car { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Metric Sliders */
+    .metric-row {
+      background: var(--glass-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 9px;
+    }
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .metric-val {
+      font-family: 'Chakra Petch', sans-serif;
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: #1e293b;
+      outline: none;
+      margin: 4px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      border: 2px solid #fff;
+    }
+
+    /* Live Total Gauge */
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.16));
+      border: 1px solid var(--border-glow);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin: 14px 0;
+    }
+    .total-bar span:first-child { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .total-bar span:last-child {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #6ee7b7;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-inner);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--cyan); }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      color: #041019;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    button.submit-btn:active { transform: scale(0.98); }
+    button.submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { text-align: center; font-size: 0.85rem; font-weight: 600; margin-top: 10px; min-height: 20px; color: #6ee7b7; }
+
+    /* Recent Feed */
+    .feed-item {
+      padding: 11px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      background: var(--glass-inner);
+      border: 1px solid var(--border);
+    }
+    .feed-item:last-child { margin-bottom: 0; }
+    .feed-top { display: flex; justify-content: space-between; align-items: center; }
+    .feed-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .feed-note { color: #cbd5e1; font-style: italic; font-size: 0.8rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Fancy Header -->
+  <header class="hero">
+    <div class="route-pill">🛣️ Commute Telemetry &amp; Standings</div>
+    <h1>Bacton Car Share Crew</h1>
+    <p class="subtitle">Daily Run Rating • 6 Categories • Live Championship</p>
+  </header>
+
+  <!-- Championship Leaderboard (Top Priority) -->
+  <section class="card">
+    <div class="section-header">
+      <span class="section-title">🏆 Crew Standings</span>
+      <span class="section-badge" id="totalRunsBadge">0 runs logged</span>
+    </div>
+    <div id="leaderboard">Loading standings...</div>
+  </section>
+
+  <!-- Log Today's Run -->
+  <section class="card">
+    <div class="section-header">
+      <span class="section-title">📋 Log Today's Drive</span>
+      <span class="section-badge">Max 60 pts</span>
+    </div>
+
+    <div class="driver-grid" id="driverGrid"></div>
+
+    <div id="metricsContainer"></div>
+
+    <div class="total-bar">
+      <span>Run Score</span>
+      <span id="liveTotal">42 / 60 PTS</span>
+    </div>
+
+    <input type="text" id="noteInput" placeholder="Commute note (e.g. Clear run past Stalham, elite tunes)" maxlength="80">
+
+    <button class="submit-btn" id="submitBtn">Submit Run Telemetry</button>
+    <div class="status" id="statusMsg"></div>
+  </section>
+
+  <!-- Recent Activity -->
+  <section class="card">
+    <div class="section-header">
+      <span class="section-title">⏱️ Recent Runs</span>
+      <span class="section-badge">Latest 6</span>
+    </div>
+    <div id="recentFeed">Loading recent runs...</div>
+  </section>
+</div>
+
+<!-- Firebase SDK (Modular v10) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  // 1. CUSTOMIZE YOUR 4 DRIVERS & CAR PHOTOS HERE
+  // Upload 4 photos to your GitHub folder (e.g. "./car1.jpg") or paste direct image links
+  const DRIVERS = [
+    { name: "Pirate", car: "Focusing", carImg: "./car1.jpg" },
+    { name: "Peek", car: "S3 hot seats", carImg: "./car2.jpg" },
+    { name: "Simes", car: "The Volv", carImg: "./car3.jpg" },
+    { name: "Tickles", car: "Que 5", carImg: "./car4.jpg" }
+  ];
+
+  const FALLBACK_CAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#38bdf8"><rect width="64" height="64" fill="#0f172a"/><path d="M14 38l4-12c1-3 3-4 6-4h16c3 0 5 1 6 4l4 12v10h-5v-4H19v4h-5V38zm7-11l-2 7h26l-2-7H21zm-1 13a3 3 0 100-6 3 3 0 000 6zm24 0a3 3 0 100-6 3 3 0 000 6z"/></svg>`
+  );
+
+  const METRICS = [
+    { key: "speed",      label: "Speed Control",    icon: "⚡" },
+    { key: "braking",    label: "Braking",          icon: "🛑" },
+    { key: "distance",   label: "Distance Control", icon: "📏" },
+    { key: "music",      label: "Music Choice",     icon: "🎵" },
+    { key: "parking",    label: "Parking",          icon: "🅿️" },
+    { key: "overtaking", label: "Overtaking",       icon: "🏎️" }
+  ];
+
+  // 2. PASTE YOUR FIREBASE CONFIG HERE
+  const firebaseConfig = {
+  apiKey: "AIzaSyC40I9E9v7Cxg8cg9ICkJHIlakMltYjolM",
+  authDomain: "bacton-car-share-crew.firebaseapp.com",
+  databaseURL: "https://bacton-car-share-crew-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bacton-car-share-crew",
+  storageBucket: "bacton-car-share-crew.firebasestorage.app",
+  messagingSenderId: "880133527482",
+  appId: "1:880133527482:web:a157bb802ac49a65756f83"
+}; 
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const scoresRef = ref(db, 'scores');
+
+  // Driver selection state
+  let selectedDriver = localStorage.getItem('bactonSelectedDriver');
+  if (!DRIVERS.some(d => d.name === selectedDriver)) {
+    selectedDriver = DRIVERS[0].name;
+  }
+
+  const driverGrid = document.getElementById('driverGrid');
+  function renderDriverCards() {
+    driverGrid.innerHTML = DRIVERS.map(d => `
+      <button type="button" class="driver-btn ${d.name === selectedDriver ? 'active' : ''}" data-driver="${d.name}">
+        <img class="car-avatar" src="${d.carImg}" alt="${d.car}" onerror="this.onerror=null;this.src='${FALLBACK_CAR}';">
+        <div class="driver-btn-info">
+          <div class="driver-btn-name">${d.name}</div>
+          <div class="driver-btn-car">${d.car}</div>
+        </div>
+      </button>
+    `).join('');
+
+    driverGrid.querySelectorAll('.driver-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDriver = btn.dataset.driver;
+        localStorage.setItem('bactonSelectedDriver', selectedDriver);
+        renderDriverCards();
+      });
+    });
+  }
+  renderDriverCards();
+
+  // Sliders setup
+  const metricsContainer = document.getElementById('metricsContainer');
+  const liveTotalEl = document.getElementById('liveTotal');
+  const metricValues = {};
+
+  METRICS.forEach(m => {
+    metricValues[m.key] = 7;
+    const row = document.createElement('div');
+    row.className = 'metric-row';
+    row.innerHTML = `
+      <div class="metric-header">
+        <span>${m.icon} ${m.label}</span>
+        <span class="metric-val" id="val-${m.key}">7 / 10</span>
+      </div>
+      <input type="range" id="slider-${m.key}" min="1" max="10" value="7">
+    `;
+    metricsContainer.appendChild(row);
+
+    const slider = row.querySelector('input');
+    const readout = row.querySelector('.metric-val');
+    slider.addEventListener('input', () => {
+      const val = parseInt(slider.value, 10);
+      metricValues[m.key] = val;
+      readout.textContent = `${val} / 10`;
+      updateLiveTotal();
+    });
+  });
+
+  function updateLiveTotal() {
+    const sum = Object.values(metricValues).reduce((a, b) => a + b, 0);
+    liveTotalEl.textContent = `${sum} / ${METRICS.length * 10} PTS`;
+    return sum;
+  }
+  updateLiveTotal();
+
+  // Submit score
+  const submitBtn = document.getElementById('submitBtn');
+  const noteInput = document.getElementById('noteInput');
+  const statusMsg = document.getElementById('statusMsg');
+
+  submitBtn.addEventListener('click', async () => {
+    const total = updateLiveTotal();
+    const note = noteInput.value.trim();
+    const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+
+    submitBtn.disabled = true;
+    statusMsg.style.color = "#6ee7b7";
+    statusMsg.textContent = "Transmitting run data...";
+
+    try {
+      await push(scoresRef, {
+        driver: selectedDriver,
+        metrics: { ...metricValues },
+        total,
+        note,
+        date: todayStr,
+        timestamp: Date.now()
+      });
+      noteInput.value = "";
+      statusMsg.textContent = `🏁 ${total}/60 pts logged for ${selectedDriver}!`;
+      setTimeout(() => { statusMsg.textContent = ""; }, 3200);
+    } catch (err) {
+      statusMsg.style.color = "var(--danger)";
+      statusMsg.textContent = "Connection error — check Firebase Database rules.";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Live Leaderboard & Feed Updates
+  onValue(scoresRef, (snapshot) => {
+    const data = snapshot.val();
+    const entries = data ? Object.values(data) : [];
+    document.getElementById('totalRunsBadge').textContent = `${entries.length} run${entries.length === 1 ? '' : 's'} logged`;
+
+    const stats = {};
+    DRIVERS.forEach(d => {
+      stats[d.name] = { name: d.name, car: d.car, carImg: d.carImg, total: 0, count: 0 };
+    });
+
+    entries.forEach(entry => {
+      const pts = Number(entry.total ?? entry.score) || 0;
+      if (!stats[entry.driver]) {
+        stats[entry.driver] = { name: entry.driver, car: "", carImg: FALLBACK_CAR, total: 0, count: 0 };
+      }
+      stats[entry.driver].total += pts;
+      stats[entry.driver].count += 1;
+    });
+
+    const ranked = Object.values(stats).sort((a, b) => b.total - a.total);
+    const leaderPts = ranked.length > 0 && ranked[0].total > 0 ? ranked[0].total : 1;
+
+    const lbDiv = document.getElementById('leaderboard');
+    lbDiv.innerHTML = ranked.map((d, idx) => {
+      const pos = idx + 1;
+      const posClass = pos <= 3 ? `pos-${pos}` : '';
+      const medal = pos === 1 ? '👑' : `P${pos}`;
+      const avg = d.count > 0 ? (d.total / d.count).toFixed(1) : "0.0";
+      const barPct = d.total > 0 ? Math.max(6, Math.round((d.total / leaderPts) * 100)) : 0;
+
+      return `
+        <div class="rank-card ${posClass}">
+          <div class="rank-left">
+            <div class="pos-badge">${medal}</div>
+            <img class="car-avatar" src="${d.carImg}" alt="${d.car}" onerror="this.onerror=null;this.src='${FALLBACK_CAR}';">
+            <div class="driver-info">
+              <div class="driver-name">${d.name}</div>
+              <div class="driver-sub">${d.car ? d.car + ' • ' : ''}${d.count} run${d.count === 1 ? '' : 's'} • Avg ${avg}/60</div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${barPct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <div class="total-pts">${d.total}</div>
+            <div class="pts-label">PTS</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const feedDiv = document.getElementById('recentFeed');
+    const recent = [...entries].sort((a, b) => b.timestamp - a.timestamp).slice(0, 6);
+    if (recent.length === 0) {
+      feedDiv.innerHTML = '<div class="driver-sub">No runs logged yet. Put the first score on the board!</div>';
+    } else {
+      feedDiv.innerHTML = recent.map(item => {
+        const pts = item.total ?? item.score ?? 0;
+        const m = item.metrics || {};
+        const pills = item.metrics ? `
+          <div class="feed-pills">
+            <span class="pill">⚡ ${m.speed ?? '-'}</span>
+            <span class="pill">🛑 ${m.braking ?? '-'}</span>
+            <span class="pill">📏 ${m.distance ?? '-'}</span>
+            <span class="pill">🎵 ${m.music ?? '-'}</span>
+            <span class="pill">🅿️ ${m.parking ?? '-'}</span>
+            <span class="pill">🏎️ ${m.overtaking ?? '-'}</span>
+          </div>
+        ` : '';
+        return `
+          <div class="feed-item">
+            <div class="feed-top">
+              <div><strong>${item.driver}</strong> <span class="driver-sub">• ${item.date}</span></div>
+              <div style="font-family:'Chakra Petch',sans-serif; font-weight:700; color:#6ee7b7;">+${pts} / 60</div>
+            </div>
+            ${pills}
+            ${item.note ? `<div class="feed-note">"${item.note.replace(/</g, "&lt;")}"</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  });
+</script>
+
+</body>
+</html>
